@@ -1,0 +1,126 @@
+erDiagram
+    COMPANY ||--o{ BRANCH : "owns"
+    BRANCH ||--o{ PROFILE : "has staff"
+    BRANCH ||--o{ PRODUCT : "stocks"
+    BRANCH ||--o{ SALE : "sells"
+    BRANCH ||--o{ ORDER : "fulfils"
+    BRANCH ||--o{ PURCHASE_ORDER : "raises"
+    BRANCH ||--o{ STOCK_TRANSFER : "sends / receives"
+    BRANCH ||--o{ STOCK_MOVEMENT : "history of"
+    BRANCH |o--o{ AUDIT_LOG : "logged for"
+    BRANCH |o--o{ INCIDENT : "about"
+    USER ||--|| PROFILE : "has role"
+    USER ||--o| CUSTOMER : "is a"
+    USER |o--o{ AUDIT_LOG : "did"
+    USER ||--o{ NOTIFICATION : "receives"
+    USER ||--o{ SALE : "sold by"
+    CATEGORY |o--o{ PRODUCT : "groups"
+    PRODUCT ||--o{ SALE : "sold in"
+    PRODUCT ||--o{ STOCK_MOVEMENT : "changes"
+    PRODUCT ||--o{ STOCK_TRANSFER : "moved in"
+    PRODUCT ||--o{ PURCHASE_ORDER_ITEM : "bought in"
+    PRODUCT ||--o{ ORDER_ITEM : "ordered in"
+    PRODUCT ||--o{ CART_ITEM : "in cart"
+    SUPPLIER ||--o{ PURCHASE_ORDER : "supplies"
+    PURCHASE_ORDER ||--|{ PURCHASE_ORDER_ITEM : "contains"
+    CUSTOMER ||--o{ ADDRESS : "has"
+    CUSTOMER ||--o{ CART_ITEM : "has"
+    CUSTOMER ||--o{ ORDER : "places"
+    ORDER ||--|{ ORDER_ITEM : "contains"
+    ORDER ||--o{ PAYMENT : "paid / refunded by"
+
+    COMPANY { bigint id PK
+        varchar name
+        varchar registration_no }
+    BRANCH { bigint id PK
+        varchar name UK
+        varchar city
+        bool is_active "closed = no staff login" }
+    USER { int id PK
+        varchar username UK
+        varchar password "PBKDF2 hash"
+        bool is_active }
+    PROFILE { bigint id PK
+        int user_id FK
+        varchar role "super_admin/branch_admin/staff/customer"
+        bigint branch_id FK "NULL for Super Admin and customers" }
+    CUSTOMER { bigint id PK
+        int user_id FK
+        varchar phone }
+    ADDRESS { bigint id PK
+        bigint customer_id FK
+        varchar line
+        varchar city
+        bool is_default }
+    CATEGORY { bigint id PK
+        varchar name UK }
+    PRODUCT { bigint id PK
+        bigint branch_id FK
+        bigint category_id FK
+        varchar sku "UNIQUE with branch"
+        decimal price
+        decimal cost_price
+        int stock "CHECK >= 0"
+        varchar image "random file name" }
+    SALE { bigint id PK
+        bigint branch_id FK
+        bigint product_id FK
+        int quantity
+        decimal unit_price "set by server" }
+    STOCK_MOVEMENT { bigint id PK
+        bigint product_id FK
+        varchar kind "sale/order/transfer/adjust"
+        int change
+        int balance_after }
+    STOCK_TRANSFER { bigint id PK
+        bigint from_branch_id FK
+        bigint to_branch_id FK
+        varchar status }
+    SUPPLIER { bigint id PK
+        varchar name UK }
+    PURCHASE_ORDER { bigint id PK
+        bigint branch_id FK
+        bigint supplier_id FK
+        varchar status }
+    PURCHASE_ORDER_ITEM { bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        int quantity }
+    CART_ITEM { bigint id PK
+        bigint customer_id FK
+        bigint product_id FK
+        int quantity }
+    ORDER { bigint id PK
+        bigint customer_id FK
+        bigint branch_id FK
+        varchar status "pending to delivered"
+        decimal total "set by server" }
+    ORDER_ITEM { bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        int quantity
+        decimal unit_price }
+    PAYMENT { bigint id PK
+        bigint order_id FK
+        varchar kind "payment/refund"
+        varchar status
+        varchar reference UK }
+    NOTIFICATION { bigint id PK
+        int user_id FK
+        varchar kind
+        bool is_read }
+    AUDIT_LOG { bigint id PK
+        datetime timestamp
+        int user_id FK
+        bigint branch_id FK
+        varchar action
+        varchar ip_address "no UPDATE/DELETE (trigger)" }
+    SECURITY_TEST { bigint id PK
+        varchar run_id
+        varchar name
+        varchar result
+        text evidence }
+    INCIDENT { bigint id PK
+        bigint branch_id FK
+        varchar severity
+        varchar status }

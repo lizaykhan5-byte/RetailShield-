@@ -1,0 +1,19 @@
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Database, backups and emails: they hold personal data, never put them on GitHub
+backend/db.sqlite3
+backups/
+media/
+sent_emails/
+*.sqlite3
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+
+# Attack results and secrets
+attack/attack_results_*.md
+.env
