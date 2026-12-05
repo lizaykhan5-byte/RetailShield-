@@ -1,5 +1,6 @@
+import os
 from pathlib import Path
-
+from urllib.parse import parse_qsl, urlparse
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
