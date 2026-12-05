@@ -140,8 +140,6 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
 BRANCH_ADMIN_CAN_VIEW_LOGS = False
 
 
-import os
-from urllib.parse import parse_qsl, urlparse
 
 if os.environ.get("DATABASE_URL"):
     _db = urlparse(os.environ["DATABASE_URL"])
