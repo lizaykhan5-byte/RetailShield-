@@ -86,7 +86,7 @@ All test accounts use the password `Demo@Shield2026`. All data is dummy data.
 
 | Role | Username | What they can do |
 |---|---|---|
-| Super Admin | (given separately) | Everything: branches, all users, backups, audit logs |
+| Super Admin | AleezaMuqadas | Everything: branches, all users, backups, audit logs |
 | Branch Admin | `islamabad_admin` | Own branch: staff, products, approvals, orders |
 | Staff | `lahore_staff` | Own branch: products, sales, transfers, orders |
 | Staff | `Karachi_staff` | Own branch: products, sales, transfers, orders |
