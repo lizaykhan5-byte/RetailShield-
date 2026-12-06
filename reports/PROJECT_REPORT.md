@@ -19,7 +19,7 @@ The system runs on a laptop with SQLite, and a live copy runs on Vercel with a P
 
 ## 2. The old system
 
-Our old system was a simple e-commerce website for one store. Customers could see products and place orders, and one admin managed everything. It had no branches, no staff roles, no audit logs, no backups and only basic security.
+Our old system was a simple e-commerce website for one store. Customers could see products and place orders, and one admin managed everything. It had no branches, no staff roles, no audit logs, no backups and only basic security. It was built with Node.js, Express and MongoDB. Its code and screenshots are in the `old_system` folder.
 
 | Area | Old system | Problem |
 |---|---|---|

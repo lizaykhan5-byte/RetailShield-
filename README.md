@@ -1,3 +1,4 @@
+
 # RetailShield AI
 
 RetailShield AI is a multi-branch retail management system. It started as a simple single-store e-commerce website and was turned into an enterprise system where several branches work on one shared database, each branch sees only its own data, and every important action is logged and can be recovered from a backup.
@@ -122,4 +123,3 @@ One shared database. Every business table is linked to a branch. The ER diagram 
 
 Main tables: Company, Branch, User and Profile (role and branch), Customer and Address, Category, Product, StockMovement, Sale, StockTransfer, Supplier, PurchaseOrder, CartItem, Order, Payment, Notification, AuditLog, SecurityTest and Incident.
 
-The database file, backups and emails are not uploaded to GitHub because they can contain personal data. The submission zip includes the database, as the project brief requires.

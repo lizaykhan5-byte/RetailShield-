@@ -1,7 +1,7 @@
 # RetailShield attack results
 
 * Date: 2026-12-06 20:49:41
-* Target: http://127.0.0.1:8000 (our own computer, dummy data)
+* Target: http://127.0.0.1:8000 (our own PC, dummy data)
 * Tests: 49, blocked: 49, not blocked: 0
 
 | Attack | Test | Expected | Got | Verdict |

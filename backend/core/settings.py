@@ -1,10 +1,15 @@
+import os
 from pathlib import Path
-
+from urllib.parse import parse_qsl, urlparse
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-^%yz^&nc4pr-tqr3#8*ygfk_m7r$*+j=m@=xejj3c!gv2vra7^'
 
-DEBUG = True
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-local-development-only-key"
+)
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
@@ -135,8 +140,6 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
 BRANCH_ADMIN_CAN_VIEW_LOGS = False
 
 
-import os
-from urllib.parse import parse_qsl, urlparse
 
 if os.environ.get("DATABASE_URL"):
     _db = urlparse(os.environ["DATABASE_URL"])
@@ -156,7 +159,7 @@ if os.environ.get("DATABASE_URL"):
     }
 
 if os.environ.get("VERCEL"):
-    SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
     DEBUG = False
     ALLOWED_HOSTS = [".vercel.app", "127.0.0.1"] + [h for h in os.environ.get("EXTRA_HOSTS", "").split(",") if h]
     SESSION_COOKIE_SECURE = True
