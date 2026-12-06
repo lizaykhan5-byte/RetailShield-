@@ -1,9 +1,15 @@
 # RetailShield AI: Project Report
 
 Enterprise Systems, BSIT F23
-Group [No.]: [names and roll numbers]
-Submitted to: [teacher's name]
-Date: [submission date]
+Group [No.]
+
+Group members:
+- Aatka Mustafa, 1079, BSIT/FOC/F23/A
+- Sumaira Bibi, 1063, BSIT/FOC/F23/A
+- Aleeza Muqadas, 1013, BSIT/FOC/F23/A
+
+Submitted to: Sir Abid Jameel
+December 2026
 
 ## 1. Introduction
 
@@ -13,12 +19,12 @@ The system runs on a laptop with SQLite, and a live copy runs on Vercel with a P
 
 ## 2. The old system
 
-[Write two or three lines about the system you started with. Example: "Our old system was a single-shop product list. It had one login for everyone, no branches, no logs and no backups."]
+Our old system was a simple e-commerce website for one store. Customers could see products and place orders, and one admin managed everything. It had no branches, no staff roles, no audit logs, no backups and only basic security.
 
 | Area | Old system | Problem |
 |---|---|---|
-| Branches | One shop only | Could not run more than one location |
-| Users and roles | One shared login | No control over who can do what |
+| Branches | One online store only | Could not run more than one location |
+| Users and roles | Customers and one admin login | No control over who can do what |
 | Logs | None | No way to see who changed something |
 | Backups | None | Data lost if the file is damaged or deleted |
 | Security | Basic | No lockout, no server-side checks |
@@ -120,7 +126,7 @@ In the demo we also run the insider attack: a stolen admin password is used to s
 
 ## 10. Conclusion
 
-[Write two or three lines in your own words about what you learned. Example: "We learned how to turn a single-shop app into a multi-branch system, why checks must happen on the server, and how logs and backups help a company recover from an attack."]
+In this project we turned a simple one-store e-commerce website into a multi-branch enterprise system. We learned how one shared database can keep each branch's data separate, why every security check must happen on the server and not only in the browser, and how audit logs and backups help a company find out what happened after an attack and recover from it.
 
 Future work: two-factor login for admins, an AI assistant for stock questions, a mobile app, and integration with Odoo.
 

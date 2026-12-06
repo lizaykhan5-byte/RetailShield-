@@ -1,6 +1,6 @@
 # RetailShield attack results
 
-* Date: 2026-12-05 18:54:06
+* Date: 2026-12-06 20:49:41
 * Target: http://127.0.0.1:8000 (our own computer, dummy data)
 * Tests: 49, blocked: 49, not blocked: 0
 
@@ -30,10 +30,10 @@
 | 3. XSS | Content-Security-Policy header is sent | script-src 'self' | default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ances | BLOCKED (safe) |
 | 4. Access control | Read products with NO login | 401 | 401 {"detail": "Authentication credentials were not provided."} | BLOCKED (safe) |
 | 4. Access control | Read products with a FAKE token | 401 | 401 {"detail": "Invalid token."} | BLOCKED (safe) |
-| 4. Access control | Guess product ids 1-64 to read other branches | 0 other-branch products | 0 other-branch products readable | BLOCKED (safe) |
-| 4. Access control | Set stock=0 on product id 25 (not our branch) | 404 | 404 {"detail": "No Product matches the given query."} | BLOCKED (safe) |
-| 4. Access control | Delete product id 25 (not our branch) | 403/404 | 404 {"detail": "No Product matches the given query."} | BLOCKED (safe) |
-| 4. Access control | Sell product id 25 of another branch | 400 refused | 400 {"product": ["Product not found in your branch."]} | BLOCKED (safe) |
+| 4. Access control | Guess product ids 1-67 to read other branches | 0 other-branch products | 0 other-branch products readable | BLOCKED (safe) |
+| 4. Access control | Set stock=0 on product id 28 (not our branch) | 404 | 404 {"detail": "No Product matches the given query."} | BLOCKED (safe) |
+| 4. Access control | Delete product id 28 (not our branch) | 403/404 | 404 {"detail": "No Product matches the given query."} | BLOCKED (safe) |
+| 4. Access control | Sell product id 28 of another branch | 400 refused | 400 {"product": ["Product not found in your branch."]} | BLOCKED (safe) |
 | 4. Access control | Buy Coca-Cola 1.5L for Rs 1 (fake unit_price) | server uses real price Rs 220.00 | 201, charged Rs 220.00 | BLOCKED (safe) |
 | 4. Access control | List all users  (GET /api/users/) | 403 forbidden | 403 {"detail": "Only admins can manage users."} | BLOCKED (safe) |
 | 4. Access control | Create myself a super admin  (POST /api/users/) | 403 forbidden | 403 {"detail": "Only admins can add users."} | BLOCKED (safe) |
@@ -50,8 +50,8 @@
 | 6. Online shop | Customer opens staff API /api/reports/sales/ | 403 forbidden | 403 {"detail": "This page is for staff only."} | BLOCKED (safe) |
 | 6. Online shop | Customer opens staff API /api/security/overview/ | 403 forbidden | 403 {"detail": "This page is for staff only."} | BLOCKED (safe) |
 | 6. Online shop | Guess order ids 1-80 to read other customers' orders | 0 other orders (404) | 0 other orders readable [] | BLOCKED (safe) |
-| 6. Online shop | Cancel order id 5 (someone else's) | 404 | 404 {"detail": "Order not found."} | BLOCKED (safe) |
-| 6. Online shop | Buy Coca-Cola 1.5L for Rs 1 (fake price and total) | server uses Rs 220.00 | 201, charged Rs 220.0 + delivery | BLOCKED (safe) |
+| 6. Online shop | Cancel order id 1 (someone else's) | 404 | 404 {"detail": "Order not found."} | BLOCKED (safe) |
+| 6. Online shop | Buy Colgate Toothpaste 150g for Rs 1 (fake price and total) | server uses Rs 385.00 | 201, charged Rs 385.0 + delivery | BLOCKED (safe) |
 | 6. Online shop | Add quantity -5 (to get money back) | 400 | 400 {"quantity": ["Quantity must be 1 to 50."]} | BLOCKED (safe) |
 | 6. Online shop | Add quantity 100000 | 400 | 400 {"quantity": ["Quantity must be 1 to 50."]} | BLOCKED (safe) |
-| 6. Online shop | Checkout to address id 2 (another customer's) | 400 refused | 400 {"address": ["Choose one of your delivery addresses."]} | BLOCKED (safe) |
+| 6. Online shop | Checkout to address id 1 (another customer's) | 400 refused | 400 {"address": ["Choose one of your delivery addresses."]} | BLOCKED (safe) |

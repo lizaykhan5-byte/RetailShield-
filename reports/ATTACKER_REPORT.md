@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Course | Enterprise Systems, BSIT F23 |
-| Group | [Group No.], [member names] |
+| Group | [Group No.], Aatka Mustafa (1079), Sumaira Bibi (1063), Aleeza Muqadas (1013), BSIT/FOC/F23/A |
 | Target | RetailShield AI, our own copy running on our laptop |
-| Date of test | 5 December 2026 |
+| Date of test | 6 December 2026 |
 | Tool | `attack/retailshield_attack.py`, written by our group in Python |
 
 ## 1. Rules we followed
@@ -23,7 +23,7 @@
 | Backend | Django 6.1 with Django REST Framework, SQLite, `http://127.0.0.1:8000` |
 | Frontend | React with Vite, `http://localhost:5173` |
 | Attacker accounts | `lahore_staff` (staff), `islamabad_admin` (branch admin), `ali_raza` (customer), and no account at all |
-| Victim of password guessing | `karachi_staff` |
+| Victim of password guessing | `Karachi_staff` |
 
 How to repeat the test:
 
@@ -37,7 +37,7 @@ python retailshield_attack.py --damage
 
 ### Attack 1: Password guessing (brute force)
 
-- Goal: find the password of `karachi_staff` by trying common passwords.
+- Goal: find the password of `Karachi_staff` by trying common passwords.
 - Method: 8 login attempts. The real password was number 7 in the list.
 - Result: attempts 1 to 5 got "Wrong username/email or password". From attempt 6 the server answered "Too many failed attempts. Try again in 15 minutes." Even the correct password was refused.
 - Verdict: blocked.

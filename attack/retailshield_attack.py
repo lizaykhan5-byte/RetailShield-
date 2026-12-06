@@ -9,7 +9,7 @@ from urllib.parse import quote, urlparse
 
 DEMO_PASSWORD = "Demo@Shield2026"
 
-BRUTE_FORCE_VICTIM = "karachi_staff"
+BRUTE_FORCE_VICTIM = "Karachi_staff"
 ATTACKER_STAFF = "lahore_staff"
 ATTACKER_ADMIN = "islamabad_admin"
 ATTACKER_CUSTOMER = "ali_raza"

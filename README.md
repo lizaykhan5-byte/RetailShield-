@@ -1,9 +1,9 @@
 # RetailShield AI
 
-RetailShield AI is a multi-branch retail management system. It started as a single-shop inventory app and was turned into an enterprise system where several branches work on one shared database, each branch sees only its own data, and every important action is logged and can be recovered from a backup.
+RetailShield AI is a multi-branch retail management system. It started as a simple single-store e-commerce website and was turned into an enterprise system where several branches work on one shared database, each branch sees only its own data, and every important action is logged and can be recovered from a backup.
 
 Enterprise Systems semester project, BSIT F23
-Group [No.]: [member names and roll numbers]
+Group [No.]: Aatka Mustafa (1079), Sumaira Bibi (1063), Aleeza Muqadas (1013), BSIT/FOC/F23/A
 
 Live version: https://retailshield-ai.vercel.app
 
@@ -88,7 +88,7 @@ All test accounts use the password `Demo@Shield2026`. All data is dummy data.
 | Super Admin | (given separately) | Everything: branches, all users, backups, audit logs |
 | Branch Admin | `islamabad_admin` | Own branch: staff, products, approvals, orders |
 | Staff | `lahore_staff` | Own branch: products, sales, transfers, orders |
-| Staff | `karachi_staff` | Own branch: products, sales, transfers, orders |
+| Staff | `Karachi_staff` | Own branch: products, sales, transfers, orders |
 | Customer | `ali_raza` | Online shop, cart, own orders and addresses |
 
 Users can also log in with their email address. On the laptop, password-reset emails are saved as files in `RetailShield\sent_emails`.
