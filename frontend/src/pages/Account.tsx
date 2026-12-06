@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, currentUser, dateTime, money } from "../api";
-import { BADGE } from "../Orders";
-import type { Order } from "../Orders";
+import { BADGE } from "../orders";
+import type { Order } from "../orders";
 import { Empty, Icon, Loading, Messages, Modal, PageHeader, StatCard } from "../components/ui";
 
 type Address = { id: number; label: string; line: string; city: string; phone: string; is_default: boolean };

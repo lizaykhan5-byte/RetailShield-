@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, money } from "../api";
-import { METHODS } from "../Orders";
+import { METHODS } from "../orders";
 import { Empty, Icon, Loading, Messages, PageHeader } from "../components/ui";
 import { Thumb } from "./Products";
 

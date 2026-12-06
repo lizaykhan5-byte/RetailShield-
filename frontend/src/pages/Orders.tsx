@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, currentUser, dateTime, money } from "../api";
 import { downloadCsv } from "../csv";
-import { BADGE, NEXT_ACTION, STEP_LABEL, nextStep } from "../Orders";
-import type { Order } from "../Orders";
+import { BADGE, NEXT_ACTION, STEP_LABEL, nextStep } from "../orders";
+import type { Order } from "../orders";
 import { Empty, Icon, Loading, Messages, Modal, PageHeader, Pager, SearchBox, StatCard, usePaged } from "../components/ui";
 import { OrderSteps } from "./MyOrders";
 

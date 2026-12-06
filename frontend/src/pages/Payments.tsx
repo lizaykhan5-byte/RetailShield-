@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, currentUser, dateTime, money } from "../api";
 import { downloadCsv } from "../csv";
-import { BADGE } from "../Orders";
+import { BADGE } from "../orders";
 import { Empty, Icon, Loading, Messages, PageHeader, Pager, SearchBox, StatCard, usePaged } from "../components/ui";
 
 type Payment = { id: number; reference: string; kind: string; method_label: string; amount: string; status: string; note: string;
