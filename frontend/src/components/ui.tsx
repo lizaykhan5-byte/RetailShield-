@@ -59,7 +59,7 @@ export function Logo() {
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · RetailShield AI`;
+    document.title = `${title} · RetailShield`;
   }, [title]);
   return (
     <div className="page-header">

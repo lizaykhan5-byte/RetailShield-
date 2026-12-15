@@ -1,9 +1,9 @@
-# Defender Report: RetailShield AI
+# Defender Report: RetailShield
 
 | | |
 |---|---|
 | Group | [Group No.], Aatka Mustafa (1079), Sumaira Bibi (1063), Aleeza Muqadas (1013), BSIT/FOC/F23/A |
-| System defended | RetailShield AI (Django REST API and React website) |
+| System defended | RetailShield (Django REST API and React website) |
 | Date | 6 December 2026 |
 
 ## 1. Security layers

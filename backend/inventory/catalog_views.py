@@ -12,7 +12,7 @@ from .serializers import CategorySerializer, CompanySerializer
 
 @api_view(["GET", "PATCH"])
 def company(request):
-    item = Company.objects.first() or Company.objects.create(name="RetailShield AI")
+    item = Company.objects.first() or Company.objects.create(name="RetailShield")
     if request.method == "PATCH":
         if not is_super_admin(request.user):
             raise PermissionDenied("Only Super Admin can change the company profile.")

@@ -1,4 +1,4 @@
-# RetailShield AI: Project Report
+# RetailShield: Project Report
 
 Enterprise Systems, BSIT F23
 Group [No.]
@@ -13,7 +13,7 @@ December 2026
 
 ## 1. Introduction
 
-RetailShield AI is a web-based inventory, sales and online shop system for a retail chain with several branches. All branches share one database, but each branch can only see and change its own data. Security was part of the design from the start: hashed passwords, login lockout, role checks on the server, an audit log that cannot be edited, and verified backups.
+RetailShield is a web-based inventory, sales and online shop system for a retail chain with several branches. All branches share one database, but each branch can only see and change its own data. Security was part of the design from the start: hashed passwords, login lockout, role checks on the server, an audit log that cannot be edited, and verified backups.
 
 The system runs on a laptop with SQLite, and a live copy runs on Vercel with a PostgreSQL database: https://retailshield-ai.vercel.app
 

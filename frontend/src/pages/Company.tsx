@@ -6,7 +6,7 @@ import { Icon, Loading, Messages, PageHeader, StatCard } from "../components/ui"
 type Company = { name: string; legal_name: string; registration_no: string; email: string; phone: string; address: string; website: string; created_at: string };
 type Branch = { id: number; name: string; city: string; is_active: boolean };
 
-const FIELDS: [keyof Company, string, string][] = [["name", "Company name", ""], ["legal_name", "Legal name", "e.g. RetailShield AI (Pvt) Ltd"],
+const FIELDS: [keyof Company, string, string][] = [["name", "Company name", ""], ["legal_name", "Legal name", "e.g. RetailShield (Pvt) Ltd"],
   ["registration_no", "Registration / NTN no.", ""], ["email", "Email", ""], ["phone", "Phone", ""], ["website", "Website", ""], ["address", "Head office address", ""]];
 
 export default function CompanyPage() {

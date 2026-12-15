@@ -74,17 +74,17 @@ def password_reset_request(request):
     link = f"{settings.FRONTEND_URL}/reset/{uid}/{token}"
     minutes = settings.PASSWORD_RESET_TIMEOUT // 60
     send_mail(
-        subject="RetailShield AI: reset your password",
+        subject="RetailShield: reset your password",
         message=(
             f"Hello {user.first_name or user.username},\n\n"
             "Someone asked to reset the password of your\n"
-            f"RetailShield AI account: {user.username}\n\n"
+            f"RetailShield account: {user.username}\n\n"
             f"Open this link to choose a new password.\n"
             f"It works ONE time and expires in {minutes} minutes:\n\n"
             f"{link}\n\n"
             "If you did not ask for this, ignore this email.\n"
             "Your password stays the same.\n\n"
-            "RetailShield AI Security\n"
+            "RetailShield Security\n"
         ),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],

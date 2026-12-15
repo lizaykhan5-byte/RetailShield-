@@ -163,8 +163,8 @@ class Command(BaseCommand):
         return ", ".join(f"{n} {k}" for k, n in counts.items()) + f", {len(deleted)} users"
 
     def make_branches(self):
-        company = Company.objects.first() or Company(name="RetailShield AI")
-        company.legal_name, company.registration_no = "RetailShield AI (Pvt) Ltd", "0123456-7"
+        company = Company.objects.first() or Company(name="RetailShield")
+        company.legal_name, company.registration_no = "RetailShield (Pvt) Ltd", "0123456-7"
         company.email, company.phone = "info@retailshield.example", "042-111-000-111"
         company.address, company.website = "Head office: 12-B Main Boulevard, Gulberg III, Lahore", "retailshield.example"
         company.save()

@@ -90,7 +90,7 @@ MAILERS = {
         'OPTIONS': {'file_path': BASE_DIR.parent / 'sent_emails'},
     },
 }
-DEFAULT_FROM_EMAIL = "RetailShield AI <no-reply@retailshield.local>"
+DEFAULT_FROM_EMAIL = "RetailShield <no-reply@retailshield.local>"
 FRONTEND_URL = "http://localhost:5173"
 PASSWORD_RESET_TIMEOUT = 30 * 60
 

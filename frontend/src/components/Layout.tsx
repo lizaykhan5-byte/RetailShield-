@@ -84,7 +84,7 @@ export default function Layout() {
         <div className="brand">
           <Logo />
           <div>
-            <strong>RetailShield AI</strong>
+            <strong>RetailShield</strong>
             <span>Secure multi-branch retail</span>
           </div>
         </div>

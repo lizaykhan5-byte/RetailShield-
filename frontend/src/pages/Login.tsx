@@ -13,7 +13,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = "Sign in · RetailShield AI";
+    document.title = "Sign in · RetailShield";
   }, []);
 
   async function handleLogin(e: FormEvent) {

@@ -33,7 +33,7 @@ export default function Shop() {
     }).catch((e) => setError(e.message));
     api("shop/categories/").then(setCategories).catch(() => {});
     api("cart/").then((c) => setCartCount(c.count)).catch(() => {});
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!branch) return;

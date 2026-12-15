@@ -12,7 +12,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { document.title = "Create account · RetailShield AI"; }, []);
+  useEffect(() => { document.title = "Create account · RetailShield"; }, []);
   const set = (k: keyof typeof form) => (v: string) => setForm({ ...form, [k]: v });
 
   async function submit(e: FormEvent) {

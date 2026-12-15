@@ -2,7 +2,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-PROJECT = "RetailShieldAI"
+PROJECT = "RetailShield"
 SKIP_FOLDERS = {"venv", ".venv", "node_modules", "__pycache__", ".git", "dist", "sent_emails", "backups"}
 SKIP_FILES = {".env"}
 

@@ -1,7 +1,7 @@
 
-# RetailShield AI
+# RetailShield
 
-RetailShield AI is a multi-branch retail management system. It started as a simple single-store e-commerce website and was turned into an enterprise system where several branches work on one shared database, each branch sees only its own data, and every important action is logged and can be recovered from a backup.
+RetailShield is a multi-branch retail management system. It started as a simple single-store e-commerce website and was turned into an enterprise system where several branches work on one shared database, each branch sees only its own data, and every important action is logged and can be recovered from a backup.
 
 Enterprise Systems semester project, BSIT F23
 Group [No.]: Aatka Mustafa (1079), Sumaira Bibi (1063), Aleeza Muqadas (1013), BSIT/FOC/F23/A

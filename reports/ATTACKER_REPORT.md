@@ -1,10 +1,10 @@
-# Attacker Report: RetailShield AI
+# Attacker Report: RetailShield
 
 | | |
 |---|---|
 | Course | Enterprise Systems, BSIT F23 |
 | Group | [Group No.], Aatka Mustafa (1079), Sumaira Bibi (1063), Aleeza Muqadas (1013), BSIT/FOC/F23/A |
-| Target | RetailShield AI, our own copy running on our laptop |
+| Target | RetailShield, our own copy running on our laptop |
 | Date of test | 6 December 2026 |
 | Tool | `attack/retailshield_attack.py`, written by our group in Python |
 

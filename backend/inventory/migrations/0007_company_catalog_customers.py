@@ -8,7 +8,7 @@ def create_company(apps, schema_editor):
     Company = apps.get_model("inventory", "Company")
     Branch = apps.get_model("inventory", "Branch")
     company = Company.objects.first() or Company.objects.create(
-        name="RetailShield AI", legal_name="RetailShield AI (Pvt) Ltd", email="info@retailshield.example")
+        name="RetailShield", legal_name="RetailShield (Pvt) Ltd", email="info@retailshield.example")
     Branch.objects.filter(company__isnull=True).update(company=company)
 
 
