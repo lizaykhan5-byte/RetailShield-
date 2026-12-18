@@ -94,7 +94,7 @@ def dashboard(request):
         day_ago = timezone.now() - timedelta(hours=24)
         data["security"] = {
             "failed_logins_24h": logs.filter(action="LOGIN_FAILED", timestamp__gte=day_ago).count(),
-            "blocked_24h": logs.filter(action__in=["LOGIN_BLOCKED", "LOGIN_RATE_LIMITED"], timestamp__gte=day_ago).count(),
+            "blocked_24h": logs.filter(action__in=["LOGIN_BLOCKED", "LOGIN_RATE_LIMITED", "IP_BLOCKED", "LOGIN_IP_BLOCKED"], timestamp__gte=day_ago).count(),
             "denied_24h": logs.filter(action__endswith="DENIED", timestamp__gte=day_ago).count(),
             "logins_7d": [
                 {"day": d.strftime("%a"), "ok": counts.get((d, "LOGIN_SUCCESS"), 0),

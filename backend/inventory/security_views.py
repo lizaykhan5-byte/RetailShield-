@@ -13,6 +13,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.test import APIClient
 
+from . import lockout
 from .audit import SELF_CHECK, log_action
 from .backup import CLOUD_MESSAGE, is_sqlite, list_backups
 from .models import AuditLog, Incident, Profile, SecurityTest
@@ -38,9 +39,10 @@ def security_overview(request):
            .filter(n__gte=5).order_by("-n")[:10])
     suspicious = []
     for row in ips:
-        names = list(failed.filter(ip_address=row["ip_address"]).values_list("username", flat=True).distinct()[:5])
+        names = list(failed.filter(ip_address=row["ip_address"]).order_by().values_list("username", flat=True).distinct()[:5])
         suspicious.append({"ip": row["ip_address"], "failed": row["n"], "accounts": row["users"], "usernames": names})
-    locked = sorted(set(logs.filter(action="LOGIN_BLOCKED").values_list("username", flat=True)))
+    locked = sorted(set(logs.filter(action__in=["LOGIN_BLOCKED", "ACCOUNT_LOCKED"]).values_list("username", flat=True)))
+    blocked = lockout.blocked_ips()
     backups = list_backups()
     last_backup = backups[0] if backups else None
     last_run = SecurityTest.objects.order_by("-created_at").values_list("run_id", flat=True).first()
@@ -51,14 +53,20 @@ def security_overview(request):
             "locked_accounts_24h": len(locked),
             "denied_24h": logs.filter(action__endswith="DENIED").count(),
             "open_incidents": Incident.objects.exclude(status=Incident.RESOLVED).count(),
+            "blocked_ips": len(blocked),
         },
         "locked_accounts": locked,
+        "locked_now": lockout.locked_accounts(),
+        "blocked_ips": blocked,
+        "rules": {"attempts": lockout.MAX_FAILED_ATTEMPTS, "lock_minutes": lockout.LOCKOUT_MINUTES,
+                  "second_chance": lockout.SECOND_CHANCE_ATTEMPTS, "ip_block_hours": lockout.IP_BLOCK_HOURS},
         "suspicious_ips": suspicious,
         "recent_alerts": [
             {"id": l.id, "timestamp": l.timestamp, "username": l.username, "action": l.action,
              "details": l.details, "ip": l.ip_address, "branch": l.branch.name if l.branch else ""}
             for l in AuditLog.objects.select_related("branch").filter(
                 Q(action__in=["LOGIN_FAILED", "LOGIN_BLOCKED", "LOGIN_RATE_LIMITED", "PASSWORD_RESET_FAILED",
+                              "ACCOUNT_LOCKED", "ACCOUNT_LOCKED_LONG", "IP_BLOCKED", "IP_UNBLOCKED", "LOGIN_IP_BLOCKED",
                               "RESTORE_COMPLETED", "RESTORE_FAILED", "BACKUP_FAILED"]) | Q(action__endswith="DENIED")
             ).order_by("-timestamp")[:15]
         ],
@@ -69,6 +77,18 @@ def security_overview(request):
                       "warning": run.filter(result=SecurityTest.WARNING).count(),
                       "at": run.first().created_at if last_run else None},
     })
+
+
+@api_view(["POST"])
+def unblock_ip(request):
+    only_super_admin(request)
+    ip = (request.data.get("ip") or "").strip()
+    if not ip:
+        return Response({"detail": "IP address is required."}, status=400)
+    if not lockout.ip_block(ip):
+        return Response({"detail": f"{ip} is not blocked."}, status=400)
+    log_action(request, "IP_UNBLOCKED", f"{ip} unblocked by {request.user.username}")
+    return Response({"detail": f"{ip} is unblocked."})
 
 
 class Check:
@@ -107,6 +127,9 @@ def security_self_check(request):
     rates = settings.REST_FRAMEWORK.get("DEFAULT_THROTTLE_RATES", {})
     c.add("auth", "Rate limits on login, sign-up and password reset", {"anon", "register", "password_reset"} <= set(rates),
           f"Rates: {rates}")
+    c.add("auth", "Account lockout and IP block", lockout.MAX_FAILED_ATTEMPTS <= 5 and lockout.SECOND_CHANCE_ATTEMPTS <= 3,
+          f"{lockout.MAX_FAILED_ATTEMPTS} wrong passwords -> account locked {lockout.LOCKOUT_MINUTES} min; "
+          f"{lockout.SECOND_CHANCE_ATTEMPTS} more after the lock -> IP blocked {lockout.IP_BLOCK_HOURS} h, incident + alert")
     c.add("auth", "Strong password rules", len(settings.AUTH_PASSWORD_VALIDATORS) >= 4,
           f"{len(settings.AUTH_PASSWORD_VALIDATORS)} password validators (length, common, numeric, similarity)")
 

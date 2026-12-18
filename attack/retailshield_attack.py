@@ -1,7 +1,9 @@
 import argparse
 import ipaddress
 import json
+import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -58,6 +60,10 @@ def login(base, username, password):
     if status == 200:
         return answer["token"]
     print(f"\n  Could not log in as {username} ({status}: {short(answer)}).")
+    if status == 403 and "blocked" in short(answer):
+        print("  This computer's IP is BLOCKED. Unblock it in Security Center, or run in backend:")
+        print("     python manage.py unblock --all")
+        return None
     print("  Check the user exists (python manage.py seed_demo) and is not locked,")
     print("  or change the names/passwords at the top of this file.")
     return None
@@ -78,13 +84,47 @@ def attack_1_password_guessing(base):
         if status == 200:
             record(name, label, "refused", f"{status} LOGGED IN, attacker got a token", blocked=False)
             return
+        if status == 403:
+            record(name, label, "403 IP blocked", f"{status} {short(answer)}", blocked=True)
+            print("\n  This IP is now BLOCKED (account was attacked again after its lock ended).")
+            print("  To run the other attacks: python manage.py unblock --all")
+            return
         if status == 429:
             record(name, label, "429 account locked", f"{status} {short(answer)}", blocked=True)
         else:
             record(name, label, "400 wrong password", f"{status} {short(answer)}", blocked=True)
     print("\n  Result: after 5 wrong tries the account is LOCKED for 15 minutes,")
     print("  so even the real password is refused. Every try is in the Audit Log.")
-    print(f"  (Super Admin can unlock '{BRUTE_FORCE_VICTIM}' on the Audit Logs page.)")
+    print(f"  (Super Admin can unlock '{BRUTE_FORCE_VICTIM}' in Security Center or on the Audit Logs page.)")
+
+
+def attack_1b_repeat_attack(base):
+    heading("1b", f"Attacker comes back after the lock on '{BRUTE_FORCE_VICTIM}' ends")
+    name = "1b. Repeat attack"
+    status, answer, _ = call(base, "POST", "/api/login/", {"username": BRUTE_FORCE_VICTIM, "password": "wrong-0"})
+    text = short(answer)
+    if status != 429:
+        print(f"  The account is not locked right now ({status} {text}). Run attack 1 first.")
+        return
+    found = re.search(r"in (\d+) minute", text)
+    minutes = int(found.group(1)) if found else 15
+    print(f"  Account is locked. Waiting {minutes} minute(s) for the lock to end...")
+    print("  (Tip for the demo: start the backend with  set LOGIN_LOCK_MINUTES=1  so this takes 1 minute.)")
+    time.sleep(minutes * 60 + 5)
+    for number, guess in enumerate(["summer2026", "karachi@123", "admin123"], start=1):
+        status, answer, _ = call(base, "POST", "/api/login/", {"username": BRUTE_FORCE_VICTIM, "password": guess})
+        label = f"After the lock, try {number}: '{guess}'"
+        if status == 200:
+            record(name, label, "refused", f"{status} LOGGED IN", blocked=False)
+            return
+        if status == 403:
+            record(name, label, "403 IP blocked", f"{status} {short(answer)}", blocked=True)
+            print("\n  Result: IP BLOCKED for 24 hours, account locked longer, an incident was created")
+            print("  and the Super Admin got an alert (bell). Check Security Center.")
+            print("  Recover: Security Center -> Unblock, or  python manage.py unblock --all")
+            return
+        record(name, label, "400 wrong password", f"{status} {short(answer)}", blocked=True)
+    record(name, "IP block after repeat attack", "403 IP blocked", "still not blocked", blocked=False)
 
 
 def attack_2_sql_injection(base):
@@ -329,6 +369,8 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="backend address (default 127.0.0.1:8000)")
     parser.add_argument("--only", type=int, choices=[1, 2, 3, 4, 6], help="run just one attack")
     parser.add_argument("--damage", action="store_true", help="run attack 5 (changes dummy data)")
+    parser.add_argument("--repeat", action="store_true",
+                        help="attack 1b: wait for the lock to end and attack again (blocks this PC's IP)")
     parser.add_argument("--lab", action="store_true",
                         help="allow a private lab address such as a VM (192.168.x.x / 10.x.x.x), never the internet")
     args = parser.parse_args()
@@ -354,6 +396,8 @@ def main():
     print(f"Target: {base}  (own system, dummy data only)")
     if args.damage:
         attack_5_damage(base)
+    elif args.repeat:
+        attack_1b_repeat_attack(base)
     else:
         attacks = {1: attack_1_password_guessing, 2: attack_2_sql_injection,
                    3: attack_3_xss, 4: attack_4_access_control, 6: attack_6_online_shop}

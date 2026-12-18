@@ -13,7 +13,8 @@ from inventory.shop_views import (cart, cart_item, checkout, my_order, my_order_
                                   shop_branches, shop_catalog, shop_categories)
 from inventory.notification_views import notifications, notifications_read
 from inventory.reports_views import report, report_list
-from inventory.security_views import IncidentViewSet, SecurityTestViewSet, security_overview, security_self_check
+from inventory.security_views import (IncidentViewSet, SecurityTestViewSet, security_overview, security_self_check,
+                                      unblock_ip)
 from django.conf import settings
 from django.conf.urls.static import static
 from inventory.backup_views import backup_now, backup_restore, backup_verify, backups
@@ -74,6 +75,7 @@ urlpatterns = [
     path("api/reports/<slug:name>/", report),
     path("api/security/overview/", security_overview),
     path("api/security/self-check/", security_self_check),
+    path("api/security/unblock-ip/", unblock_ip),
     path("api/", include(router.urls)),
 ]
 

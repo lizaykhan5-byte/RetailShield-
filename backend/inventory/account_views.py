@@ -13,7 +13,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
-from .audit import log_action
+from . import lockout
+from .audit import get_client_ip, log_action
 from .serializers import ProfileSerializer
 
 
@@ -59,6 +60,8 @@ class PasswordResetThrottle(AnonRateThrottle):
 @permission_classes([permissions.AllowAny])
 @throttle_classes([PasswordResetThrottle])
 def password_reset_request(request):
+    if lockout.ip_block(get_client_ip(request)):
+        return Response({"detail": lockout.blocked_response_text()}, status=403)
     email = (request.data.get("email") or "").strip()
     answer = {"detail": "If this email belongs to an account, a reset link has been sent. It is valid for 30 minutes."}
     if not email:

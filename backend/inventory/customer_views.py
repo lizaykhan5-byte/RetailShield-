@@ -8,7 +8,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
-from .audit import log_action
+from . import lockout
+from .audit import get_client_ip, log_action
 from .models import AuditLog, Customer, Profile
 from .permissions import CustomerOnly, get_profile, is_super_admin
 from .serializers import AddressSerializer, CustomerAdminSerializer, RegisterSerializer
@@ -23,6 +24,8 @@ class RegisterThrottle(AnonRateThrottle):
 @permission_classes([permissions.AllowAny])
 @throttle_classes([RegisterThrottle])
 def register(request):
+    if lockout.ip_block(get_client_ip(request)):
+        return Response({"detail": lockout.blocked_response_text()}, status=403)
     data = RegisterSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     v = data.validated_data

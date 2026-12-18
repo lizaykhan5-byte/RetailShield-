@@ -64,7 +64,7 @@ export default function Login() {
         </button>
       </form>
       <p className="sub" style={{ textAlign: "center" }}>New customer? <Link to="/register">Create an account</Link></p>
-      <Alert type="info">For your security, accounts are locked for 15 minutes after 5 failed attempts. All sign-in activity is monitored.</Alert>
+      <Alert type="info">For your security, accounts are locked for 15 minutes after 5 failed attempts, and repeated attacks block the IP address. All sign-in activity is monitored.</Alert>
     </AuthShell>
   );
 }

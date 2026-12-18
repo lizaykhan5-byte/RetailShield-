@@ -36,6 +36,7 @@ def branch_team(branch_id, admins_only=False):
 
 
 SECURITY_ACTIONS = {"LOGIN_BLOCKED": "Account locked after failed logins",
+                    "ACCOUNT_LOCKED": "Account locked after failed logins",
                     "LOGIN_RATE_LIMITED": "Too many login requests from one IP",
                     "PASSWORD_RESET_FAILED": "Bad password-reset link used"}
 ACCOUNT_ACTIONS = {"BRANCH_CREATE": "New branch added", "USER_CREATE": "New user added",

@@ -5,8 +5,11 @@ import { downloadCsv } from "../csv";
 import { Empty, Icon, Loading, Messages, Modal, PageHeader, StatCard } from "../components/ui";
 
 type Overview = {
-  cards: { failed_logins_24h: number; locked_accounts_24h: number; denied_24h: number; open_incidents: number };
+  cards: { failed_logins_24h: number; locked_accounts_24h: number; denied_24h: number; open_incidents: number; blocked_ips: number };
   locked_accounts: string[];
+  locked_now: { username: string; until: string; long: boolean }[];
+  blocked_ips: { ip: string; blocked_at: string; until: string; username: string; details: string }[];
+  rules: { attempts: number; lock_minutes: number; second_chance: number; ip_block_hours: number };
   suspicious_ips: { ip: string; failed: number; accounts: number; usernames: string[] }[];
   recent_alerts: { id: number; timestamp: string; username: string; action: string; details: string; ip: string; branch: string }[];
   last_backup: { filename: string; created_at: string; verified: boolean } | null;
@@ -62,6 +65,23 @@ export default function Security() {
     setRunning(false);
   }
 
+  async function unblockIp(ip: string) {
+    if (!window.confirm(`Unblock ${ip}? Logins from this address will be allowed again.`)) return;
+    setError("");
+    try {
+      const r = await api("security/unblock-ip/", { method: "POST", body: JSON.stringify({ ip }) });
+      setMessage(r.detail); load();
+    } catch (err) { setError((err as Error).message); }
+  }
+
+  async function unlockAccount(username: string) {
+    setError("");
+    try {
+      const r = await api("unlock/", { method: "POST", body: JSON.stringify({ username }) });
+      setMessage(r.detail); load();
+    } catch (err) { setError((err as Error).message); }
+  }
+
   async function saveTest(e: FormEvent) {
     e.preventDefault();
     if (!testForm) return;
@@ -92,7 +112,7 @@ export default function Security() {
         <div className="grid cols-4">
           <StatCard label="Failed logins (24h)" value={overview.cards.failed_logins_24h} icon="lock" tone={overview.cards.failed_logins_24h ? "danger" : "success"} />
           <StatCard label="Locked accounts (24h)" value={overview.cards.locked_accounts_24h} icon="ban" tone={overview.cards.locked_accounts_24h ? "danger" : "success"}
-            hint={overview.locked_accounts.join(", ") || "none"} />
+            hint={overview.cards.blocked_ips ? `${overview.cards.blocked_ips} IP blocked` : (overview.locked_accounts.join(", ") || "none")} />
           <StatCard label="Last self-check" value={overview.last_test.total ? `${overview.last_test.passed}/${overview.last_test.total}` : "-"} icon="checkCircle"
             tone={overview.last_test.failed ? "danger" : "success"} hint={overview.last_test.at ? `passed · ${dateTime(overview.last_test.at)}` : "not run yet"} />
           <StatCard label="Open incidents" value={overview.cards.open_incidents} icon="alert" tone={overview.cards.open_incidents ? "warning" : "success"}
@@ -122,6 +142,30 @@ export default function Security() {
               </table></div>
             )}
           </div>
+          <div className="stack">
+          <div className="card">
+            <div className="card-header"><div><h2>Blocked IP addresses</h2>
+              <p>{overview.rules.attempts} wrong passwords lock the account for {overview.rules.lock_minutes} min. {overview.rules.second_chance} more wrong tries after that block the IP for {overview.rules.ip_block_hours} h.</p></div></div>
+            {overview.blocked_ips.length === 0 ? <Empty icon="checkCircle" title="No blocked IPs" /> : (
+              <ul className="list">{overview.blocked_ips.map((b) => (
+                <li key={b.ip}><span className="dot" style={{ background: "var(--danger)" }} />
+                  <div className="grow"><div className="title mono">{b.ip}</div>
+                    <small>Blocked {dateTime(b.blocked_at)} until {dateTime(b.until)}. Last try on {b.username}.</small></div>
+                  <button className="secondary small" onClick={() => unblockIp(b.ip)}>Unblock</button></li>
+              ))}</ul>
+            )}
+          </div>
+          <div className="card">
+            <div className="card-header"><div><h2>Locked accounts</h2><p>Locked right now</p></div></div>
+            {overview.locked_now.length === 0 ? <Empty icon="checkCircle" title="No locked accounts" /> : (
+              <ul className="list">{overview.locked_now.map((a) => (
+                <li key={a.username}><span className="dot" style={{ background: a.long ? "var(--danger)" : "var(--warning)" }} />
+                  <div className="grow"><div className="title">{a.username}</div>
+                    <small>{a.long ? "Repeated attack" : "Too many wrong passwords"}, locked until {dateTime(a.until)}</small></div>
+                  <button className="secondary small" onClick={() => unlockAccount(a.username)}>Unlock</button></li>
+              ))}</ul>
+            )}
+          </div>
           <div className="card">
             <div className="card-header"><div><h2>Suspicious IP addresses</h2><p>5 or more failed logins in 24 hours</p></div></div>
             {overview.suspicious_ips.length === 0 ? <Empty icon="checkCircle" title="None today" /> : (
@@ -130,6 +174,7 @@ export default function Security() {
                   <div className="grow"><div className="title mono">{s.ip}</div><small>{s.failed} failed logins on {s.accounts} account(s): {s.usernames.join(", ")}</small></div></li>
               ))}</ul>
             )}
+          </div>
           </div>
         </div>
       )}

@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -14,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from . import lockout
 from .audit import get_client_ip, log_action
 from django.conf import settings
 
@@ -34,10 +33,6 @@ class LoginRateThrottle(AnonRateThrottle):
         return allowed
 
 
-MAX_FAILED_ATTEMPTS = 5
-LOCKOUT_MINUTES = 15
-
-
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 @throttle_classes([LoginRateThrottle])
@@ -51,24 +46,23 @@ def login(request):
         if len(match) == 1:
             username = match[0]
 
-    since = timezone.now() - timedelta(minutes=LOCKOUT_MINUTES)
-    last_reset = AuditLog.objects.filter(
-        username=username, action__in=["LOGIN_SUCCESS", "ACCOUNT_UNLOCKED"]
-    ).order_by("-timestamp").values_list("timestamp", flat=True).first()
-    if last_reset and last_reset > since:
-        since = last_reset
-    recent_failures = AuditLog.objects.filter(
-        username=username, action="LOGIN_FAILED", timestamp__gte=since
-    ).count()
+    ip = get_client_ip(request)
     known_user = User.objects.filter(username=username).first()
+    if lockout.ip_block(ip):
+        log_action(request, "LOGIN_IP_BLOCKED", f"Login refused, {ip} is blocked", user=known_user, username=username)
+        return Response({"detail": lockout.blocked_response_text()}, status=status.HTTP_403_FORBIDDEN)
 
-    if recent_failures >= MAX_FAILED_ATTEMPTS:
+    state, until, lock = lockout.account_state(username)
+    if state == "long":
+        log_action(request, "LOGIN_BLOCKED", "Account is locked after a repeated attack", user=known_user, username=username)
+        return Response({"detail": "This account is locked for security reasons. Please contact the Super Admin."},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS)
+    if state == "locked":
+        minutes = max(1, int((until - timezone.now()).total_seconds() // 60) + 1)
         log_action(request, "LOGIN_BLOCKED", "Account locked after too many failed attempts",
                    user=known_user, username=username)
-        return Response(
-            {"detail": f"Too many failed attempts. Try again in {LOCKOUT_MINUTES} minutes."},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
+        return Response({"detail": f"Too many failed attempts. Try again in {minutes} minutes."},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS)
 
     user = authenticate(request, username=username, password=password)
     if user is None:
@@ -77,8 +71,30 @@ def login(request):
             reason = "Unknown username"
         elif not known_user.is_active:
             reason = "Account is deactivated"
-        log_action(request, "LOGIN_FAILED", f"{reason} ({recent_failures + 1}/{MAX_FAILED_ATTEMPTS})",
-                   user=known_user, username=username)
+        if state == "after_lock":
+            tries = lockout.failures_since(until, username=username) + 1
+            log_action(request, "LOGIN_FAILED",
+                       f"{reason} after the lock ended ({tries}/{lockout.SECOND_CHANCE_ATTEMPTS})",
+                       user=known_user, username=username)
+            if tries >= lockout.SECOND_CHANCE_ATTEMPTS:
+                lockout.block_ip(request, ip, username, username, known_user,
+                                 f"{tries} more wrong passwords on '{username}' after its lock ended")
+                return Response({"detail": lockout.blocked_response_text()}, status=status.HTTP_403_FORBIDDEN)
+        else:
+            tries = lockout.first_window_failures(username) + 1
+            log_action(request, "LOGIN_FAILED", f"{reason} ({tries}/{lockout.MAX_FAILED_ATTEMPTS})",
+                       user=known_user, username=username)
+        repeat = lockout.ip_repeat_lock(ip)
+        if repeat:
+            lockout.block_ip(request, ip, username, repeat.username, known_user,
+                             f"{lockout.SECOND_CHANCE_ATTEMPTS} more wrong passwords from the same IP after '{repeat.username}' was unlocked")
+            return Response({"detail": lockout.blocked_response_text()}, status=status.HTTP_403_FORBIDDEN)
+        if state == "ok" and tries >= lockout.MAX_FAILED_ATTEMPTS:
+            log_action(request, "ACCOUNT_LOCKED",
+                       f"Locked for {lockout.LOCKOUT_MINUTES} minutes after {tries} wrong passwords",
+                       user=known_user, username=username)
+            return Response({"detail": f"Too many failed attempts. Try again in {lockout.LOCKOUT_MINUTES} minutes."},
+                            status=status.HTTP_429_TOO_MANY_REQUESTS)
         return Response({"detail": "Wrong username/email or password."}, status=400)
 
     branch = getattr(getattr(user, "profile", None), "branch", None)
